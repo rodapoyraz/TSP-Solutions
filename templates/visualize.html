@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route Evolution Visualization</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+    }
+    canvas {
+      border: 1px solid #333;
+      background: #ffffff;
+    }
+    #controls {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Travelling Salesman: Route Evolution</h1>
+  <canvas id="routeCanvas" width="800" height="600"></canvas>
+  <div id="controls">
+    <button onclick="startAnimation()">Start Animation</button>
+    <button onclick="pauseAnimation()">Pause Animation</button>
+    <button onclick="resetAnimation()">Reset Animation</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('routeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Example cities data (replace with actual data from your algorithm)
+    const cities = [
+      { id: 1, x: 100, y: 150 },
+      { id: 2, x: 200, y: 300 },
+      { id: 3, x: 400, y: 100 },
+      { id: 4, x: 500, y: 400 },
+      { id: 5, x: 600, y: 200 },
+      { id: 6, x: 300, y: 500 }
+    ];
+
+    // Example routes over epochs (replace with actual data from your algorithm)
+    const routesOverEpochs = [
+      [1, 2, 3, 4, 5, 6],
+      [1, 3, 2, 5, 4, 6],
+      [1, 4, 3, 2, 5, 6],
+      [1, 5, 4, 3, 2, 6],
+      [1, 6, 5, 4, 3, 2]
+    ];
+
+    let currentEpoch = 0;
+    let isAnimating = false;
+    let animationInterval;
+
+    // Draw the cities as dots
+    function drawCities() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000';
+
+      cities.forEach(city => {
+        ctx.beginPath();
+        ctx.arc(city.x, city.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.closePath();
+      });
+    }
+
+    // Draw the current route
+    function drawRoute(route) {
+      ctx.strokeStyle = '#007bff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let i = 0; i < route.length; i++) {
+        const city1 = cities.find(c => c.id === route[i]);
+        const city2 = cities.find(c => c.id === route[(i + 1) % route.length]);
+        ctx.moveTo(city1.x, city1.y);
+        ctx.lineTo(city2.x, city2.y);
+      }
+
+      ctx.stroke();
+      ctx.closePath();
+    }
+
+    // Render the current epoch
+    function renderEpoch(epoch) {
+      drawCities();
+      drawRoute(routesOverEpochs[epoch]);
+    }
+
+    // Start the animation
+    function startAnimation() {
+      if (isAnimating) return;
+
+      isAnimating = true;
+      animationInterval = setInterval(() => {
+        renderEpoch(currentEpoch);
+
+        currentEpoch = (currentEpoch + 1) % routesOverEpochs.length;
+      }, 1000); // 1 second per epoch
+    }
+
+    // Pause the animation
+    function pauseAnimation() {
+      isAnimating = false;
+      clearInterval(animationInterval);
+    }
+
+    // Reset the animation
+    function resetAnimation() {
+      pauseAnimation();
+      currentEpoch = 0;
+      renderEpoch(currentEpoch);
+    }
+
+    // Initial render
+    renderEpoch(currentEpoch);
+  </script>
+</body>
+</html>
